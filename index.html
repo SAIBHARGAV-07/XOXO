@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyberpunk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A premium, interactive, and beautifully designed XOXO (Tic Tac Toe) game featuring PvP, advanced AI difficulties (including unbeatable Minimax), customized themes, audio synth, and particle win animations.">
+  <meta name="theme-color" content="#0f172a">
+  <title>XOXO - Premium Tic Tac Toe</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas for particle win effects -->
+  <canvas id="particle-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Home Screen View -->
+    <div id="home-view" class="screen-view">
+      <div class="home-logo-area">
+        <h1 class="logo-title main-logo">X<span>O</span>X<span>O</span></h1>
+        <p class="logo-subtitle">Ultimate Tic Tac Toe</p>
+      </div>
+
+      <div class="home-menu-panel glass-panel">
+        <div class="menu-row">
+          <label for="home-mode-select" class="control-label">Game Mode</label>
+          <div class="custom-select-wrapper">
+            <select id="home-mode-select" class="fancy-select">
+              <option value="pvp">Player vs Player (Local)</option>
+              <option value="ai-easy">vs AI (Easy)</option>
+              <option value="ai-medium">vs AI (Medium)</option>
+              <option value="ai-unbeatable">vs AI (Unbeatable)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="menu-row">
+          <span class="control-label">Theme</span>
+          <div class="theme-pill-selector">
+            <button class="theme-pill-btn active" data-theme="slate" aria-label="Slate Theme">
+              <span class="theme-color-preview slate-preview"></span>
+            </button>
+            <button class="theme-pill-btn" data-theme="cyberpunk" aria-label="Cyberpunk Theme">
+              <span class="theme-color-preview cyberpunk-preview"></span>
+            </button>
+            <button class="theme-pill-btn" data-theme="emerald" aria-label="Emerald Theme">
+              <span class="theme-color-preview emerald-preview"></span>
+            </button>
+            <button class="theme-pill-btn" data-theme="sunset" aria-label="Sunset Theme">
+              <span class="theme-color-preview sunset-preview"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-row">
+          <span class="control-label">Sound Effects</span>
+          <button id="home-sound-btn" class="icon-btn" aria-label="Toggle Sound" aria-pressed="true">
+            <svg class="sound-on-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg class="sound-off-svg hide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <button id="play-game-btn" class="action-btn primary-btn play-main-btn" aria-label="Play Game">
+        PLAY GAME
+      </button>
+    </div>
+
+    <!-- Game Screen View -->
+    <div id="game-view" class="screen-view hide">
+      <header class="game-header">
+        <div class="logo-area-small">
+          <span class="logo-title-small">X<span>O</span>X<span>O</span></span>
+          <span class="mode-indicator-small" id="current-mode-display">PvP</span>
+        </div>
+        
+        <div class="game-top-controls">
+          <button id="back-home-btn" class="icon-btn tooltip" aria-label="Back to Main Menu">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span class="tooltiptext">Main Menu</span>
+          </button>
+          
+          <button id="game-sound-btn" class="icon-btn tooltip" aria-label="Toggle Sound" aria-pressed="true">
+            <svg class="sound-on-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg class="sound-off-svg hide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            <span class="tooltiptext">Toggle Sound</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="game-status-section">
+        <div class="turn-indicator" id="turn-display">
+          <span class="turn-label">Next Turn:</span>
+          <span class="turn-badge x-turn" id="active-turn-badge" aria-live="polite" aria-atomic="true">X</span>
+        </div>
+        <div class="rule-hint" aria-live="polite">Recycle rule: max 3 active marks per player</div>
+      </section>
+
+      <!-- Game Board Grid -->
+      <section class="board-container">
+        <div class="grid-board" id="board" role="grid" aria-label="Tic Tac Toe Board">
+          <div class="grid-cell" id="cell-0" data-index="0" role="gridcell" tabindex="0" aria-label="Cell 1, Empty"></div>
+          <div class="grid-cell" id="cell-1" data-index="1" role="gridcell" tabindex="0" aria-label="Cell 2, Empty"></div>
+          <div class="grid-cell" id="cell-2" data-index="2" role="gridcell" tabindex="0" aria-label="Cell 3, Empty"></div>
+          <div class="grid-cell" id="cell-3" data-index="3" role="gridcell" tabindex="0" aria-label="Cell 4, Empty"></div>
+          <div class="grid-cell" id="cell-4" data-index="4" role="gridcell" tabindex="0" aria-label="Cell 5, Empty"></div>
+          <div class="grid-cell" id="cell-5" data-index="5" role="gridcell" tabindex="0" aria-label="Cell 6, Empty"></div>
+          <div class="grid-cell" id="cell-6" data-index="6" role="gridcell" tabindex="0" aria-label="Cell 7, Empty"></div>
+          <div class="grid-cell" id="cell-7" data-index="7" role="gridcell" tabindex="0" aria-label="Cell 8, Empty"></div>
+          <div class="grid-cell" id="cell-8" data-index="8" role="gridcell" tabindex="0" aria-label="Cell 9, Empty"></div>
+        </div>
+      </section>
+
+      <!-- Scoreboard -->
+      <section class="scoreboard-container">
+        <div class="score-card x-card">
+          <span class="score-label" id="score-x-label">PLAYER X</span>
+          <span class="score-val" id="score-x">0</span>
+        </div>
+        <div class="score-card draw-card">
+          <span class="score-label">DRAWS</span>
+          <span class="score-val" id="score-draw">0</span>
+        </div>
+        <div class="score-card o-card">
+          <span class="score-label" id="score-o-label">PLAYER O</span>
+          <span class="score-val" id="score-o">0</span>
+        </div>
+      </section>
+
+      <!-- Action Buttons Container (Hidden initially until one game is completed) -->
+      <section id="game-actions-container" class="controls-container hide">
+        <div class="action-buttons-group">
+          <button id="undo-btn" class="action-btn secondary-btn flex-btn" aria-label="Undo Move" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-corner-up-left"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
+            Undo
+          </button>
+          
+          <button id="restart-btn" class="action-btn primary-btn flex-btn" aria-label="Restart Game">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-rotate-cw"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            Restart
+          </button>
+
+          <button id="reset-score-btn" class="action-btn danger-btn flex-btn" aria-label="Reset Scores">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+            Reset
+          </button>
+        </div>
+      </section>
+
+      <!-- Move Log / History -->
+      <section class="history-container glass-panel">
+        <h3 class="history-title">Game History</h3>
+        <div id="history-log" class="history-log-content">
+          <p class="history-empty">No moves yet. Start playing!</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Info/How to Play Footer -->
+    <footer class="game-footer-info">
+      <p>Use keyboard (<strong>Arrow keys</strong> to move, <strong>Enter/Space</strong> to play) or touch to make your move.</p>
+      <p class="credits">Designed & Developed with ♥</p>
+    </footer>
+
+    <!-- Side Choice Modal Overlay -->
+    <div id="choice-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="choice-modal-title" aria-hidden="true">
+      <div class="modal-content glass-panel">
+        <h2 id="choice-modal-title" class="modal-title">Choose Your Side</h2>
+        <p class="modal-subtitle">Pick X or O to start the match</p>
+        
+        <div class="side-selector-container">
+          <button id="choose-x-btn" class="side-card choose-x" aria-label="Play as X, goes first">
+            <span class="side-char">X</span>
+            <span class="side-label">Plays First</span>
+          </button>
+          <button id="choose-o-btn" class="side-card choose-o" aria-label="Play as O, goes second">
+            <span class="side-char">O</span>
+            <span class="side-label">Plays Second</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Result Modal Overlay -->
+    <div id="result-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-hidden="true">
+      <div class="modal-content glass-panel">
+        <h2 id="result-title" class="modal-title result-title">Player X Wins!</h2>
+        <p id="result-subtitle" class="modal-subtitle">Congratulations!</p>
+
+        <div class="result-actions">
+          <button id="view-moves-btn" class="action-btn secondary-btn result-action-btn" aria-label="View Move History">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            View Moves
+          </button>
+          <button id="play-again-btn" class="action-btn primary-btn result-action-btn" aria-label="New Game">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            New Game
+          </button>
+          <button id="exit-game-btn" class="action-btn secondary-btn result-action-btn" aria-label="Exit to Home">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            Exit Game
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="moves-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="moves-modal-title" aria-hidden="true">
+      <div class="modal-content glass-panel moves-review-panel">
+        <div class="modal-header-row">
+          <h2 id="moves-modal-title" class="modal-title">Move Review</h2>
+          <button id="close-moves-btn" class="icon-btn mini-close-btn" aria-label="Close move review">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <p class="modal-subtitle">Full move list from the start of the match</p>
+        <div id="moves-review-list" class="moves-review-list"></div>
+        <button id="moves-back-btn" class="action-btn primary-btn result-action-btn" aria-label="Back to Match Result">
+          Back to Result
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
